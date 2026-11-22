@@ -22,6 +22,7 @@ Kod kompiluje się bez błędów i ostrzeżeń (Swift 6.4, SDK macOS 27). Wymaga
 - `Sources/Pilotka/Manifest.swift`: manifest rejestracji skopiowany z biblioteki aiowebostv (Home Assistant). Blok `signed` musi zostać identyczny, bo obejmuje go podpis.
 - `Sources/Pilotka/RemoteView.swift`: interfejs i mapowanie klawiszy.
 - `Sources/Pilotka/KeyCapture.swift`: NSView przechwytujące klawiaturę, gdy ma fokus.
+- `Sources/Pilotka/MenuBarIcon.swift`: ikona w pasku menu (śmigło), rysowana w kodzie jako obraz szablonowy.
 - `Resources/Info.plist`: LSUIElement, NSLocalNetworkUsageDescription, NSAllowsLocalNetworking.
 - `build.sh`: `swift build -c release`, składa `build/Pilotka.app`, podpis ad hoc, `--install` kopiuje do /Applications.
 

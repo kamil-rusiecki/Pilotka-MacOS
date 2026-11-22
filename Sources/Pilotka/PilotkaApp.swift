@@ -5,9 +5,11 @@ struct PilotkaApp: App {
     @StateObject private var tv = WebOSClient()
 
     var body: some Scene {
-        MenuBarExtra("Pilotka", systemImage: "tv") {
+        MenuBarExtra {
             RemoteView(inMenuBar: true)
                 .environmentObject(tv)
+        } label: {
+            Image(nsImage: MenuBarIcon.image)
         }
         .menuBarExtraStyle(.window)
 
