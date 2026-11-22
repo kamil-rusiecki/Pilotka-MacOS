@@ -10,6 +10,13 @@ if ! command -v swift >/dev/null; then
     exit 1
 fi
 
+# SwiftUI w nowych SDK wymaga wtyczki SwiftUIMacros (np. dla @State), której
+# nie ma w Command Line Tools. Jeśli jest Xcode, używamy jego narzędzi.
+if [[ -z "${DEVELOPER_DIR:-}" && "$(xcode-select -p)" == *CommandLineTools* \
+      && -d /Applications/Xcode.app ]]; then
+    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+fi
+
 echo "Kompiluję..."
 swift build -c release
 
@@ -22,8 +29,10 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 # Podpis ad hoc: wystarczy do uruchamiania na własnym Macu.
 codesign --force --sign - "$APP"
 
+# Zamykamy działającą wersję, inaczej "open" tylko ją aktywuje zamiast uruchomić nową.
+pkill -x Pilotka 2>/dev/null && sleep 0.5 || true
+
 if [[ "${1:-}" == "--install" ]]; then
-    pkill -x Pilotka 2>/dev/null || true
     rm -rf "/Applications/Pilotka.app"
     cp -R "$APP" /Applications/
     APP="/Applications/Pilotka.app"

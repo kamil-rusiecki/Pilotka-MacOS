@@ -12,7 +12,7 @@ Pilotka to natywna aplikacja macOS (SwiftUI) do sterowania telewizorem LG z webO
 
 ## Stan
 
-Kod napisany bez dostępu do kompilatora, nigdy nie był budowany. Pierwszy krok: `./build.sh`, naprawa błędów kompilacji, potem test z prawdziwym telewizorem.
+Kod kompiluje się bez błędów i ostrzeżeń (Swift 6.4, SDK macOS 27). Wymaga narzędzi z Xcode: w tym SDK `@State` jest makrem, a Command Line Tools nie mają wtyczki SwiftUIMacros. `build.sh` sam ustawia `DEVELOPER_DIR` na Xcode, jeśli `xcode-select` wskazuje Command Line Tools. Test z telewizorem (22.11.2026) przeszedł w całości: parowanie, polskie znaki, schowek, skróty, ponowne połączenie po uśpieniu Maca.
 
 ## Struktura
 
@@ -27,7 +27,8 @@ Kod napisany bez dostępu do kompilatora, nigdy nie był budowany. Pierwszy krok
 
 ## Protokół (SSAP)
 
-- Główny WebSocket: najpierw `wss://IP:3001` (certyfikat self-signed, akceptowany tylko dla IP telewizora w TrustDelegate), zapasowo `ws://IP:3000`.
+- Główny WebSocket: najpierw `wss://IP:3001` (certyfikat self-signed, akceptowany tylko dla IP telewizora w TrustDelegate), zapasowo `ws://IP:3000`. Nasz C5 zrywa połączenie na 3000 od razu, działa tylko wss.
+- Odpowiedź na `hello` przychodzi bez pola `id`; `handle()` dopasowuje ją po typie (podobnie `registered`).
 - Kolejność: `hello` → `ssap://system/getSystemInfo` → `register` z manifestem. Odpowiedź z `pairingType: PROMPT` oznacza prośbę na ekranie TV; potem przychodzi `registered` z `client-key`. Jeśli TV odrzuci podpisany manifest, druga próba bez podpisu (połączona lista uprawnień).
 - Przyciski idą osobnym socketem: adres z `ssap://com.webos.service.networkinput/getPointerInputSocket`, wiadomości tekstowe `type:button\nname:UP\n\n`.
 - Tekst: `ssap://com.webos.service.ime/insertText` `{"text": "...", "replace": false}`, Backspace: `deleteCharacters {"count": 1}`, zatwierdzenie: `sendEnterKey`. Działa tylko przy aktywnym polu tekstowym z widoczną klawiaturą ekranową.

@@ -21,7 +21,7 @@ struct RemoteView: View {
             footer
         }
         .padding(16)
-        .frame(width: 300)
+        .frame(width: 330)
     }
 
     // MARK: - Nagłówek
@@ -98,7 +98,7 @@ struct RemoteView: View {
         VStack(spacing: 14) {
             keyboardArea
             dpad
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 RemoteButton(symbol: "arrow.uturn.backward", help: "Wstecz (Esc)") { tv.send(.button("BACK")) }
                 RemoteButton(symbol: "house", help: "Home (⌘H)") { tv.send(.button("HOME")) }
                 RemoteButton(symbol: "speaker.minus", help: "Ciszej (⌘↓)") { tv.send(.button("VOLUMEDOWN")) }
@@ -183,6 +183,7 @@ struct RemoteView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             if inMenuBar {
                 HStack {
                     Button("Otwórz w oknie") {

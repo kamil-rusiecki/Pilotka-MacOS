@@ -166,14 +166,14 @@ final class WebOSClient: ObservableObject {
             startPings(gen: gen)
         } catch {
             if gen == generation {
-                teardown(status: .failed(error.localizedDescription))
+                teardown(status: .failed(Self.describe(error)))
             }
             throw error
         }
     }
 
     private func openMainSocket(gen: Int) async throws {
-        var lastFailure: Error = ClientError.notConnected
+        var firstFailure: Error?
         // Nowsze firmware'y wymagają wss na 3001, starsze obsługują tylko ws na 3000.
         for address in ["wss://\(host):3001", "ws://\(host):3000"] {
             guard let url = URL(string: address) else { continue }
@@ -186,12 +186,13 @@ final class WebOSClient: ObservableObject {
                 _ = try await request(type: "hello", id: "hello", uri: nil, timeout: 4)
                 return
             } catch {
-                lastFailure = error
+                firstFailure = firstFailure ?? error
                 task.cancel(with: .goingAway, reason: nil)
                 mainSocket = nil
             }
         }
-        throw lastFailure
+        // Błąd z wss jest ważniejszy: ws:3000 nowsze telewizory po prostu zrywają.
+        throw firstFailure ?? ClientError.notConnected
     }
 
     private func register() async throws {
@@ -236,7 +237,7 @@ final class WebOSClient: ObservableObject {
                 try? await Task.sleep(for: .seconds(20))
                 guard let self, gen == self.generation else { return }
                 for socket in [self.mainSocket, self.inputSocket].compactMap({ $0 }) {
-                    socket.sendPing { error in
+                    socket.sendPing { [weak self] error in
                         guard error != nil else { return }
                         Task { @MainActor [weak self] in
                             guard let self, gen == self.generation else { return }
@@ -311,9 +312,17 @@ final class WebOSClient: ObservableObject {
             let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         else { return }
 
-        let id = object["id"].map { "\($0)" } ?? ""
         let type = object["type"] as? String ?? ""
         let payload = object["payload"] as? [String: Any]
+        var id = object["id"].map { "\($0)" } ?? ""
+        // Telewizor odpowiada na hello (a czasem na rejestrację) bez pola id.
+        if id.isEmpty {
+            switch type {
+            case "hello": id = "hello"
+            case "registered": id = pending.keys.first { $0.hasPrefix("register_") } ?? ""
+            default: break
+            }
+        }
 
         // Pierwsza odpowiedź na rejestrację: TV pokazuje prośbę i czeka na użytkownika.
         if type == "response", payload?["pairingType"] as? String == "PROMPT" {
@@ -359,7 +368,7 @@ final class WebOSClient: ObservableObject {
 
         return try await withCheckedThrowingContinuation { continuation in
             pending[id] = continuation
-            socket.send(.string(text)) { error in
+            socket.send(.string(text)) { [weak self] error in
                 guard let error else { return }
                 Task { @MainActor [weak self] in self?.resolve(id, with: error) }
             }
@@ -374,9 +383,22 @@ final class WebOSClient: ObservableObject {
     private func fire(_ uri: String, _ payload: [String: Any]) throws {
         guard let socket = mainSocket else { throw ClientError.notConnected }
         let text = try encode(["id": nextID(), "type": "request", "uri": uri, "payload": payload])
-        socket.send(.string(text)) { error in
+        socket.send(.string(text)) { [weak self] error in
             guard let error else { return }
             Task { @MainActor [weak self] in self?.show(error) }
+        }
+    }
+
+    /// Komunikat po polsku także dla błędów sieci z systemu.
+    private static func describe(_ error: Error) -> String {
+        guard let urlError = error as? URLError else { return error.localizedDescription }
+        switch urlError.code {
+        case .networkConnectionLost: return "Telewizor zerwał połączenie."
+        case .cannotConnectToHost, .cannotFindHost: return "Nie można połączyć się z telewizorem. Czy jest włączony?"
+        case .timedOut: return "Telewizor nie odpowiedział. Czy jest włączony?"
+        case .notConnectedToInternet: return "Mac nie jest podłączony do sieci."
+        case .secureConnectionFailed, .serverCertificateUntrusted: return "Nie udało się nawiązać szyfrowanego połączenia z telewizorem."
+        default: return "Błąd sieci (\(urlError.code.rawValue))."
         }
     }
 
@@ -385,7 +407,7 @@ final class WebOSClient: ObservableObject {
     }
 
     private func show(_ error: Error) {
-        lastError = error.localizedDescription
+        lastError = Self.describe(error)
         errorClearTask?.cancel()
         errorClearTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(6))
