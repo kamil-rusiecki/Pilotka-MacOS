@@ -97,29 +97,33 @@ struct RemoteView: View {
     private var remote: some View {
         VStack(spacing: 14) {
             keyboardArea
+            // Wszystkie przyciski pilota mają tę samą wielkość: pięć kolumn szerokości
+            // Grid.cell. Krzyżak zajmuje trzy środkowe kolumny, więc wszystko się pokrywa.
+            VStack(spacing: Grid.spacing * 2) {
             dpad
-            HStack(spacing: 8) {
+            HStack(spacing: Grid.spacing) {
                 RemoteButton(symbol: "arrow.uturn.backward", help: "Wstecz (Esc)") { tv.send(.button("BACK")) }
                 RemoteButton(symbol: "house", help: "Home (⌘H)") { tv.send(.button("HOME")) }
                 RemoteButton(symbol: "speaker.minus", help: "Ciszej (⌘↓)") { tv.send(.button("VOLUMEDOWN")) }
                 RemoteButton(symbol: "speaker.slash", help: "Wycisz") { tv.send(.button("MUTE")) }
                 RemoteButton(symbol: "speaker.plus", help: "Głośniej (⌘↑)") { tv.send(.button("VOLUMEUP")) }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: Grid.spacing) {
                 Button {
                     paste()
                 } label: {
                     Label("Wklej schowek", systemImage: "doc.on.clipboard")
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: Grid.labelHeight)
                 }
                 .help("Wkleja tekst ze schowka Maca do aktywnego pola w TV (⌘V)")
                 Button {
                     tv.send(.submit)
                 } label: {
                     Label("Zatwierdź", systemImage: "return")
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: Grid.labelHeight)
                 }
                 .help("Enter klawiatury ekranowej, np. uruchamia wyszukiwanie (⌘↩)")
+            }
             }
             .controlSize(.large)
             if let error = tv.lastError {
@@ -156,17 +160,18 @@ struct RemoteView: View {
     }
 
     private var dpad: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Grid.spacing) {
             RemoteButton(symbol: "chevron.up", help: "Góra") { tv.send(.button("UP")) }
-            HStack(spacing: 6) {
+            HStack(spacing: Grid.spacing) {
                 RemoteButton(symbol: "chevron.left", help: "Lewo") { tv.send(.button("LEFT")) }
                 Button {
                     tv.send(.button("ENTER"))
                 } label: {
                     Text("OK")
-                        .font(.headline)
-                        .frame(width: 44, height: 32)
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity, minHeight: Grid.labelHeight)
                 }
+                .frame(width: Grid.cell)
                 .help("OK (Enter)")
                 RemoteButton(symbol: "chevron.right", help: "Prawo") { tv.send(.button("RIGHT")) }
             }
@@ -179,7 +184,7 @@ struct RemoteView: View {
     private var footer: some View {
         VStack(spacing: 8) {
             Divider()
-            Text("Esc wstecz · ⌘H home · ⌘V wklej · ⌘↩ zatwierdź · ⌘↑/⌘↓ głośność")
+            Text("Esc wstecz · ⌘H home · ⌘V wklej\n⌘↩ zatwierdź · ⌘↑ ⌘↓ głośność")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -247,6 +252,13 @@ struct RemoteView: View {
     }
 }
 
+/// Siatka przycisków pilota. Szerokość panelu 330, marginesy 2 × 16, pięć kolumn z odstępem 8.
+private enum Grid {
+    static let spacing: CGFloat = 8
+    static let cell: CGFloat = 53
+    static let labelHeight: CGFloat = 20
+}
+
 private struct RemoteButton: View {
     let symbol: String
     let help: String
@@ -255,8 +267,9 @@ private struct RemoteButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .frame(width: 32, height: 24)
+                .frame(maxWidth: .infinity, minHeight: Grid.labelHeight)
         }
+        .frame(width: Grid.cell)
         .help(help)
     }
 }
