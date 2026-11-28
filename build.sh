@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 if ! command -v swift >/dev/null; then
-    echo "Brak kompilatora Swift. Zainstaluj narzędzia: xcode-select --install"
+    echo "Brak kompilatora Swift. Zainstaluj Xcode z App Store."
     exit 1
 fi
 
@@ -25,6 +25,12 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/Pilotka" "$APP/Contents/MacOS/Pilotka"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+
+# Tłumaczenia: katalogi .xcstrings kompilujemy do Contents/Resources/<język>.lproj.
+mkdir -p "$APP/Contents/Resources"
+for catalog in Resources/*.xcstrings; do
+    xcrun xcstringstool compile "$catalog" --output-directory "$APP/Contents/Resources"
+done
 
 # Podpis ad hoc: wystarczy do uruchamiania na własnym Macu.
 codesign --force --sign - "$APP"

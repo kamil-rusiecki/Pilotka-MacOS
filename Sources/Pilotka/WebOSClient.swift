@@ -31,11 +31,11 @@ final class WebOSClient: ObservableObject {
 
         var errorDescription: String? {
             switch self {
-            case .notConfigured: return "Nie ustawiono adresu IP telewizora."
-            case .notConnected: return "Brak połączenia z telewizorem."
-            case .timeout: return "Telewizor nie odpowiedział. Czy jest włączony?"
-            case .tv(let msg): return "Telewizor zgłosił błąd: \(msg)"
-            case .badResponse: return "Nieoczekiwana odpowiedź telewizora."
+            case .notConfigured: return String(localized: "Nie ustawiono adresu IP telewizora.")
+            case .notConnected: return String(localized: "Brak połączenia z telewizorem.")
+            case .timeout: return String(localized: "Telewizor nie odpowiedział. Czy jest włączony?")
+            case .tv(let msg): return String(localized: "Telewizor zgłosił błąd: \(msg)")
+            case .badResponse: return String(localized: "Nieoczekiwana odpowiedź telewizora.")
             }
         }
     }
@@ -332,13 +332,13 @@ final class WebOSClient: ObservableObject {
 
         if let continuation = pending.removeValue(forKey: id) {
             if type == "error" {
-                continuation.resume(throwing: ClientError.tv(object["error"] as? String ?? "nieznany"))
+                continuation.resume(throwing: ClientError.tv(object["error"] as? String ?? String(localized: "nieznany")))
             } else {
                 continuation.resume(returning: object)
             }
         } else if type == "error" {
             // Błąd komendy wysłanej bez czekania, np. tekst bez aktywnego pola w TV.
-            show(ClientError.tv(object["error"] as? String ?? "nieznany"))
+            show(ClientError.tv(object["error"] as? String ?? String(localized: "nieznany")))
         }
     }
 
@@ -389,16 +389,16 @@ final class WebOSClient: ObservableObject {
         }
     }
 
-    /// Komunikat po polsku także dla błędów sieci z systemu.
+    /// Własny, przetłumaczony komunikat także dla błędów sieci z systemu.
     private static func describe(_ error: Error) -> String {
         guard let urlError = error as? URLError else { return error.localizedDescription }
         switch urlError.code {
-        case .networkConnectionLost: return "Telewizor zerwał połączenie."
-        case .cannotConnectToHost, .cannotFindHost: return "Nie można połączyć się z telewizorem. Czy jest włączony?"
-        case .timedOut: return "Telewizor nie odpowiedział. Czy jest włączony?"
-        case .notConnectedToInternet: return "Mac nie jest podłączony do sieci."
-        case .secureConnectionFailed, .serverCertificateUntrusted: return "Nie udało się nawiązać szyfrowanego połączenia z telewizorem."
-        default: return "Błąd sieci (\(urlError.code.rawValue))."
+        case .networkConnectionLost: return String(localized: "Telewizor zerwał połączenie.")
+        case .cannotConnectToHost, .cannotFindHost: return String(localized: "Nie można połączyć się z telewizorem. Czy jest włączony?")
+        case .timedOut: return String(localized: "Telewizor nie odpowiedział. Czy jest włączony?")
+        case .notConnectedToInternet: return String(localized: "Mac nie jest podłączony do sieci.")
+        case .secureConnectionFailed, .serverCertificateUntrusted: return String(localized: "Nie udało się nawiązać szyfrowanego połączenia z telewizorem.")
+        default: return String(localized: "Błąd sieci (\(urlError.code.rawValue)).")
         }
     }
 

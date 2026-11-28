@@ -1,0 +1,36 @@
+{
+  "sourceLanguage": "pl",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Info.plist",
+      "extractionState": "manual",
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilotka łączy się z Twoim telewizorem LG w sieci domowej, żeby nim sterować."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilotka connects to your LG TV on your home network to control it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilotka se conecta a tu televisor LG en la red doméstica para controlarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilotka se connecte à votre téléviseur LG sur le réseau domestique pour le contrôler."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

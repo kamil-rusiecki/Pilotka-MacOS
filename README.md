@@ -1,56 +1,86 @@
 # Pilotka
 
-Mała aplikacja w pasku menu macOS do sterowania telewizorem LG z webOS przez sieć domową.
+[Polski](README.pl.md)
 
-Pilotka 0.1:
-- pilot: strzałki, OK, Wstecz, Home, głośność, wyciszenie,
-- pisanie z klawiatury Maca prosto do pola tekstowego w TV (z polskimi znakami),
-- wklejanie schowka Maca,
-- panel w pasku menu albo zwykłe okno.
+A small macOS menu bar app that controls an LG webOS TV over your home network.
 
-Bez serwera MCP, bez chmury, bez telemetrii. Klucz parowania jest zapisany tylko w ustawieniach aplikacji na Twoim Macu.
+- Remote: arrows, OK, Back, Home, volume, mute.
+- Type on your Mac keyboard straight into the text field on the TV, including accented characters.
+- Paste the Mac clipboard into the TV (⌘V or a button).
+- Menu bar panel or a regular window.
+- Interface in English, Polish, Spanish and French (follows the macOS language).
 
-## Wymagania
+No cloud, no telemetry, no accounts. The app talks only to your TV on the local network. The pairing key is stored in the app's preferences on your Mac.
 
-- macOS 15 lub nowszy,
-- narzędzia Swift: `xcode-select --install` (wystarczą Command Line Tools, pełne Xcode nie jest potrzebne),
-- telewizor i Mac w tej samej sieci; najlepiej ze stałym adresem IP telewizora (rezerwacja DHCP w routerze).
+Pilotka is a personal project. It is tested on an LG OLED C5 (webOS 25). Other webOS TVs that support the SSAP protocol (the one used by the LG ThinQ app and Home Assistant) will most likely work too, but they have not been tested.
 
-## Budowanie
+## Requirements
+
+- macOS 15 or later.
+- Xcode (the full app, not only the Command Line Tools: SwiftUI macros and the String Catalog compiler ship with Xcode).
+- The TV and the Mac on the same network. A fixed IP address for the TV helps (a DHCP reservation in your router).
+
+## Building
 
 ```bash
-cd ~/Documents/GIT/Pilotka-MacOS
-chmod +x build.sh
-./build.sh            # zbuduj i uruchom z folderu build/
-./build.sh --install  # zbuduj, skopiuj do /Applications i uruchom
+git clone https://github.com/kamil-rusiecki/Pilotka-MacOS.git
+cd Pilotka-MacOS
+./build.sh            # build and run from the build/ folder
+./build.sh --install  # build, copy to /Applications and run
 ```
 
-Przy pierwszym połączeniu macOS zapyta o dostęp do sieci lokalnej: zezwól.
+The app is signed ad hoc, which is enough to run it on the Mac you built it on. On first connection macOS asks for access to the local network: allow it.
 
-## Pierwsze uruchomienie
+## First run
 
-1. Kliknij ikonę telewizora w pasku menu.
-2. Wpisz IP telewizora i kliknij „Połącz i sparuj”.
-3. Zaakceptuj prośbę o połączenie na ekranie TV (masz na to 90 sekund).
+1. Click the propeller icon in the menu bar.
+2. Enter the TV's IP address and click "Connect and pair".
+3. Accept the connection request on the TV screen (you have 90 seconds).
 
-## Skróty w polu klawiatury
+## Keyboard shortcuts
 
-| Klawisz | Działanie |
+These work while the keyboard area in the panel is active.
+
+| Key | Action |
 |---|---|
-| strzałki | nawigacja |
-| Enter | OK |
-| Esc | Wstecz |
-| Backspace | usuń znak w polu tekstowym |
+| arrows | navigation |
+| Return | OK |
+| Esc | Back |
+| Delete | delete a character in the TV text field |
 | ⌘H | Home |
-| ⌘V | wklej schowek Maca |
-| ⌘↩ | zatwierdź tekst (Enter klawiatury ekranowej) |
-| ⌘↑ / ⌘↓ | głośność |
-| zwykłe znaki | wpisywane do pola tekstowego w TV |
+| ⌘V | paste the Mac clipboard |
+| ⌘↩ | submit text (Enter on the on-screen keyboard) |
+| ⌘↑ / ⌘↓ | volume |
+| other characters | typed into the TV text field |
 
-Pisanie działa tylko wtedy, gdy w telewizorze jest aktywne pole tekstowe i widać klawiaturę ekranową.
+Typing works only when a text field is active on the TV and its on-screen keyboard is visible.
 
-## Gdy coś nie działa
+## Troubleshooting
 
-- **„Telewizor nie odpowiedział”**: sprawdź, czy TV jest włączony i czy IP się nie zmieniło.
-- **Brak prośby o parowanie na TV**: w ustawieniach telewizora włącz sterowanie z aplikacji mobilnych (opcja zwykle nazywa się „LG Connect Apps” albo jest w sekcji urządzeń zewnętrznych/połączeń mobilnych).
-- **Zapomnij parowanie**: kliknij zębatkę i sparuj ponownie, albo w Terminalu: `defaults delete com.kamil.pilotka`.
+- **"The TV didn't respond"**: check that the TV is on and that its IP address has not changed.
+- **No pairing request on the TV**: in the TV settings, enable control from mobile apps (usually called "LG Connect Apps", or found among external device or mobile connection settings).
+- **Forget the pairing**: click the gear icon and pair again, or run `defaults delete com.kamil.pilotka` in Terminal.
+
+## Translations
+
+Texts live in String Catalogs in `Resources/`: `Localizable.xcstrings` for the interface and `InfoPlist.xcstrings` for system prompts. The source language is Polish, English is the fallback for languages the app does not support.
+
+To add a language:
+
+1. Open `Resources/Localizable.xcstrings` and `Resources/InfoPlist.xcstrings` in Xcode and add the language (or edit the JSON by hand).
+2. Add the language code to the `languages` list in `scripts/update-strings.sh` and to `CFBundleLocalizations` in `Resources/Info.plist`.
+3. Run `scripts/update-strings.sh`. It syncs the catalog with the texts in the code and lists anything still untranslated.
+
+## How it works
+
+Pilotka uses LG's SSAP protocol over WebSocket (`wss://TV:3001`, falling back to `ws://TV:3000`). Remote buttons go through a separate pointer input socket, text goes through the TV's IME service. The TV uses a self-signed certificate, which the app accepts only for the IP address you entered.
+
+## Credits
+
+The client registration manifest (`Sources/Pilotka/Manifest.swift`) comes from [aiowebostv](https://github.com/home-assistant-libs/aiowebostv) (Apache License 2.0), the library behind the LG webOS integration in Home Assistant.
+
+LG and webOS are trademarks of LG Electronics. This project is not affiliated with or endorsed by LG.
+
+## License
+
+[MIT](LICENSE)

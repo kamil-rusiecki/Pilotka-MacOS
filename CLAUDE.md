@@ -1,6 +1,6 @@
 # Pilotka: kontekst projektu
 
-Pilotka to natywna aplikacja macOS (SwiftUI) do sterowania telewizorem LG z webOS przez sieć lokalną. Projekt osobisty: jeden telewizor (LG OLED C5, webOS 25, zrootowany), jeden Mac (Apple Silicon). Nie budujemy produktu na wiele modeli ani do App Store.
+Pilotka to natywna aplikacja macOS (SwiftUI) do sterowania telewizorem LG z webOS przez sieć lokalną. Projekt osobisty: jeden telewizor (LG OLED C5, webOS 25, zrootowany), jeden Mac (Apple Silicon). Nie budujemy produktu na wiele modeli ani do App Store. Repozytorium jest publiczne na GitHubie (licencja MIT), README po angielsku (`README.md`) i po polsku (`README.pl.md`).
 
 ## Zakres wersji 0.1
 
@@ -8,6 +8,7 @@ Pilotka to natywna aplikacja macOS (SwiftUI) do sterowania telewizorem LG z webO
 - Pilot: strzałki, OK, Wstecz, Home, głośność, wyciszenie.
 - Pisanie z klawiatury Maca do pola tekstowego w TV, w tym polskie znaki.
 - Wklejanie schowka Maca (⌘V i przycisk).
+- Interfejs po polsku, angielsku, hiszpańsku i francusku; angielski jest zapasowy dla pozostałych języków systemu.
 - Celowo poza zakresem v0.1: serwer MCP, touchpad do kursora, lista aplikacji i wejść HDMI, Wake-on-LAN, globalny skrót. Nie dodawaj ich bez prośby.
 
 ## Stan
@@ -23,8 +24,11 @@ Kod kompiluje się bez błędów i ostrzeżeń (Swift 6.4, SDK macOS 27). Wymaga
 - `Sources/Pilotka/RemoteView.swift`: interfejs i mapowanie klawiszy.
 - `Sources/Pilotka/KeyCapture.swift`: NSView przechwytujące klawiaturę, gdy ma fokus.
 - `Sources/Pilotka/MenuBarIcon.swift`: ikona w pasku menu (śmigło), rysowana w kodzie jako obraz szablonowy.
-- `Resources/Info.plist`: LSUIElement, NSLocalNetworkUsageDescription, NSAllowsLocalNetworking.
-- `build.sh`: `swift build -c release`, składa `build/Pilotka.app`, podpis ad hoc, `--install` kopiuje do /Applications.
+- `Resources/Info.plist`: LSUIElement, NSLocalNetworkUsageDescription, NSAllowsLocalNetworking, CFBundleDevelopmentRegion `en`, CFBundleLocalizations.
+- `Resources/Localizable.xcstrings`: tłumaczenia interfejsu (String Catalog, język źródłowy `pl`, klucze to polskie teksty z kodu).
+- `Resources/InfoPlist.xcstrings`: tłumaczenie NSLocalNetworkUsageDescription.
+- `build.sh`: `swift build -c release`, składa `build/Pilotka.app`, kompiluje katalogi `xcstringstool compile` do `Contents/Resources/<język>.lproj`, podpis ad hoc, `--install` kopiuje do /Applications.
+- `scripts/update-strings.sh`: wyciąga teksty z kodu (`-emit-localized-strings`), synchronizuje `Localizable.xcstrings` i wypisuje brakujące tłumaczenia.
 
 ## Protokół (SSAP)
 
@@ -45,6 +49,6 @@ Kod kompiluje się bez błędów i ostrzeżeń (Swift 6.4, SDK macOS 27). Wymaga
 
 ## Zasady
 
-- Interfejs i komunikaty po polsku, nagłówki zdaniowe (wielka litera tylko na początku).
+- Teksty w kodzie po polsku, nagłówki zdaniowe (wielka litera tylko na początku). Każdy nowy tekst interfejsu musi przechodzić przez lokalizację (literał w `Text`, `Button`, `Label`, `.help` albo `String(localized:)`, a dla parametrów typu `LocalizedStringKey`) i dostać tłumaczenia en, es, fr w `Localizable.xcstrings`. Po zmianach uruchom `scripts/update-strings.sh`.
 - Nie używaj pauz ani półpauz w tekstach interfejsu i dokumentacji.
 - Prostota przed funkcjami: to narzędzie dla jednej osoby.

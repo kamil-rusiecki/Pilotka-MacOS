@@ -43,18 +43,18 @@ struct RemoteView: View {
                     Image(systemName: showSetup ? "xmark" : "gearshape")
                 }
                 .buttonStyle(.borderless)
-                .help(showSetup ? "Zamknij ustawienia" : "Ustawienia")
+                .help(showSetup ? LocalizedStringKey("Zamknij ustawienia") : LocalizedStringKey("Ustawienia"))
             }
         }
     }
 
     private var statusText: String {
         switch tv.status {
-        case .notConfigured: return "Nie skonfigurowano"
-        case .disconnected: return "Rozłączono"
-        case .connecting: return "Łączenie z \(tv.host)…"
-        case .waitingForPairing: return "Zaakceptuj prośbę na telewizorze"
-        case .connected: return "Połączono z \(tv.host)"
+        case .notConfigured: return String(localized: "Nie skonfigurowano")
+        case .disconnected: return String(localized: "Rozłączono")
+        case .connecting: return String(localized: "Łączenie z \(tv.host)…")
+        case .waitingForPairing: return String(localized: "Zaakceptuj prośbę na telewizorze")
+        case .connected: return String(localized: "Połączono z \(tv.host)")
         case .failed(let message): return message
         }
     }
@@ -147,7 +147,7 @@ struct RemoteView: View {
             VStack(spacing: 4) {
                 Image(systemName: "keyboard")
                     .font(.title2)
-                Text(keyboardActive ? "Klawiatura Maca steruje telewizorem" : "Kliknij, aby sterować klawiaturą")
+                Text(keyboardActive ? LocalizedStringKey("Klawiatura Maca steruje telewizorem") : LocalizedStringKey("Kliknij, aby sterować klawiaturą"))
                     .font(.callout)
                 Text("Pisanie trafia do pola tekstowego w TV")
                     .font(.caption)
@@ -261,7 +261,7 @@ private enum Grid {
 
 private struct RemoteButton: View {
     let symbol: String
-    let help: String
+    let help: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {
